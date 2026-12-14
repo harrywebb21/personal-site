@@ -1,0 +1,59 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import LightField from '../../components/console/LightField';
+import { projects } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project,index)=>({params:{slug:project.slug},props:{project,index}}));
+}
+const {project,index}=Astro.props;
+const next=projects[(index+1)%projects.length];
+---
+<Layout title={project.name+' — Harry Webb'} description={project.description}>
+  <main id="content">
+    <LightField client:load backdrop stage={0} variant="windows"/>
+    <article>
+      <nav><a href={`/?project=${project.slug}`}>← Projects</a><a href="/">Harry Webb</a></nav>
+      <header>
+        <div><small>Project 0{index+1} / 0{projects.length}</small>
+          <h1>{project.name}</h1><p>{project.description}</p>
+          <div class="links"><a href={project.href}>{project.repo?'Live demo':'Visit site'} ↗</a>
+          {project.repo && <a href={project.repo}>GitHub ↗</a>}</div>
+        </div>
+        <img style={`view-transition-name:cover-${project.slug}`} {...project.image} class:list={{logo:project.slug.startsWith('motech-')}}/>
+      </header>
+      <section><h2>{project.headline}</h2>{project.essay.map(paragraph=><p>{paragraph}</p>)}</section>
+      <footer><a href={'/projects/'+next.slug+'/'}>Next / {next.name} →</a></footer>
+    </article>
+  </main>
+</Layout>
+<script>
+  import {gsap} from 'gsap';
+  import {ScrollTrigger} from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)',()=>{
+    gsap.to('header img',{rotationY:22,yPercent:-10,ease:'none',scrollTrigger:{trigger:'header',start:'top top',end:'bottom top',scrub:true}});
+    gsap.from('section h2',{y:32,scrollTrigger:{trigger:'section',start:'top bottom',end:'top 60%',scrub:true}});
+  });
+</script>
+<style>
+  main{background:#090607;color:#f8eee6;min-height:100svh}
+  main :global(canvas){position:fixed;inset:0;width:100%;height:100%;opacity:.4;pointer-events:none}
+  article{position:relative;width:min(86%,1160px);margin:auto}
+  nav,footer,.links,small{font:13px monospace;text-transform:uppercase;letter-spacing:.1em}
+  nav,.links{display:flex;gap:2rem}
+  nav{justify-content:space-between;padding:2rem 0}
+  small,a:hover{color:#ff806d}
+  header{display:grid;grid-template-columns:1fr 42%;align-items:center;gap:6%;padding:10vh 0;perspective:1100px}
+  h1,h2{font:italic clamp(3rem,7vw,7rem)/.96 Georgia,serif;letter-spacing:-.065em;margin:1.5rem 0}
+  img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+  .logo{padding:12%;background:radial-gradient(ellipse at bottom,#57120e,#0c090b 72%)}
+  section{max-width:40rem;margin:auto;padding:7vh 0 12vh}
+  h2{font-size:clamp(2.5rem,5vw,4.5rem)}
+  p{font-size:clamp(1.1rem,1.6vw,1.35rem);line-height:1.65;margin:1.5rem 0;color:#ebdeda}
+  footer{border-top:1px solid #ffffff40;padding:3rem 0 5rem;text-align:right}
+  @media(max-width:740px){header{grid-template-columns:1fr;gap:3rem;padding:4vh 0}}
+  section p:first-of-type::first-letter{float:left;font:italic 4.2em/.8 Georgia;color:#ff806d;margin:.05em .12em 0 0}
+  footer a{display:inline-block;font:italic clamp(1.7rem,4vw,4rem) Georgia;letter-spacing:-.04em;text-transform:none}
+  .links a{padding:10px 0;border-bottom:1px solid #ff806d}
+</style>

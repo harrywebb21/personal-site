@@ -3,7 +3,7 @@ import { experience } from "../../data/site";
 export default function Work() {
 	return (
 		<div className="mx-auto w-full max-w-5xl">
-			<p className="text-xs font-medium tracking-[0.32em] text-lime">02</p>
+			<p className="stage-eyebrow text-xs font-medium tracking-[0.2em] text-lime">02 / Mission log</p>
 			<h1
 				id="section-title"
 				tabIndex={-1}
@@ -14,16 +14,17 @@ export default function Work() {
 			<div className="mt-10 space-y-5 sm:mt-14">
 				{experience.map((job) => (
 					<article
+                        data-reveal
 						key={job.company}
 						className="grid gap-6 rounded-3xl border border-white/10 bg-white/[0.035] p-5 sm:p-7 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:gap-8"
 					>
-						<img
+						{job.logo && <img
 							src={job.logo.src}
 							width={job.logo.width}
 							height={job.logo.height}
 							alt={job.logo.alt}
 							className="h-16 w-16 rounded-2xl object-cover sm:h-20 sm:w-20"
-						/>
+						/>}
 						<div>
 							<a
 								href={job.href}
